@@ -1,5 +1,7 @@
 # Journey of the Sorcerer — PoCs Móvil
 
+https://sergiomele97.github.io/pocJuegoMovil/
+
 Dos prototipos jugables en HTML5/Canvas + Web Audio API optimizados para móvil:
 
 - **PoC 1 (`poc-1-runner/`):** Runner cósmico a un pulgar.
