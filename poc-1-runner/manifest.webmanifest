@@ -1,0 +1,9 @@
+{
+  "name": "Journey of the Sorcerer",
+  "short_name": "Sorcerer PoC",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#070816",
+  "theme_color": "#070816"
+}

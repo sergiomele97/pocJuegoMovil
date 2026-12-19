@@ -1,0 +1,9 @@
+{
+  "name": "Sorcerer: Spell Drawer",
+  "short_name": "Spell Drawer",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#070816",
+  "theme_color": "#070816"
+}

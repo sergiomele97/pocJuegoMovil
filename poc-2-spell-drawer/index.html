@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#070816" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <title>Sorcerer: Spell Drawer — PoC 2</title>
+  <link rel="manifest" href="manifest.webmanifest" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div id="game-shell">
+    <canvas id="game-canvas"></canvas>
+
+    <!-- HUD -->
+    <div id="hud" class="hidden">
+      <div class="hud-top">
+        <div class="stat-box">
+          <span class="label">SCORE</span>
+          <span id="score-val" class="value">0</span>
+        </div>
+        <div class="stat-box center">
+          <span class="label">OLEADA</span>
+          <span id="wave-val" class="value accent">1</span>
+        </div>
+        <div class="hud-right">
+          <div class="hp-pill" id="hp-val">❤️❤️❤️❤️</div>
+          <button id="mute-btn" class="icon-btn" aria-label="Silenciar audio">🔊</button>
+        </div>
+      </div>
+
+      <div id="spell-toast" class="spell-toast hidden">⚡ RAYO</div>
+
+      <div class="hud-bottom-hint">
+        <span>🕹️ Pulgar izq: mover</span>
+        <span>✍️ Dibuja en pantalla: lanzar hechizo</span>
+      </div>
+    </div>
+
+    <!-- Start / Game Over Overlay -->
+    <div id="overlay" class="overlay">
+      <div class="card">
+        <div class="badge">ANDROID POC 2 · JOYSTICK + RUNAS</div>
+        <h1 id="overlay-title">Sorcerer:<br /><span>Spell Drawer</span></h1>
+        <p id="overlay-subtitle">
+          Muévete libremente en todas direcciones y <strong>dibuja runas con el dedo</strong> para lanzar hechizos:
+        </p>
+
+        <div class="spell-guide">
+          <div class="spell-item">
+            <strong>╱</strong>
+            <span>Línea</span>
+            <small>Rayo</small>
+          </div>
+          <div class="spell-item">
+            <strong>○</strong>
+            <span>Círculo</span>
+            <small>Escudo Nova</small>
+          </div>
+          <div class="spell-item">
+            <strong>∧</strong>
+            <span>Pico / V</span>
+            <small>Estrellas</small>
+          </div>
+          <div class="spell-item">
+            <strong>⚡</strong>
+            <span>Zigzag</span>
+            <small>Cadena</small>
+          </div>
+        </div>
+
+        <div id="gameover-stats" class="gameover-stats hidden">
+          <div>
+            <span class="label">PUNTUACIÓN</span>
+            <strong id="final-score">0</strong>
+          </div>
+          <div>
+            <span class="label">RÉCORD</span>
+            <strong id="best-score">0</strong>
+          </div>
+        </div>
+
+        <button id="start-btn" class="primary-btn">INICIAR VIAJE</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="game.js"></script>
+</body>
+</html>
