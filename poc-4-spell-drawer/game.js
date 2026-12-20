@@ -107,7 +107,7 @@
   sorcererSheet.onload = () => {
     sorcererSprite = removeConnectedSheetBackground(sorcererSheet);
   };
-  sorcererSheet.src = "../Gemini_Generated_Image_b8c56fa184da8c6b.png";
+  sorcererSheet.src = "assets/sorcerer-sheet.png";
 
   // Virtual Joystick (bottom-left)
   const joy = {
