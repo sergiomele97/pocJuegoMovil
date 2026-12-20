@@ -1,0 +1,340 @@
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  -webkit-tap-highlight-color: transparent;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+html,
+body {
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: #050612;
+  color: #f4f6ff;
+  font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  touch-action: none;
+}
+
+#game-shell {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: radial-gradient(circle at 50% 25%, #1c1e4a 0%, #070816 75%);
+}
+
+#game-canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.hidden {
+  display: none !important;
+}
+
+#hud {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding:
+    max(10px, env(safe-area-inset-top))
+    max(12px, env(safe-area-inset-right))
+    max(14px, env(safe-area-inset-bottom))
+    max(12px, env(safe-area-inset-left));
+}
+
+.hud-top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.fighter-card {
+  min-width: 112px;
+  padding: 7px 12px 6px;
+  border-radius: 14px;
+  background: rgba(11, 14, 34, 0.78);
+  border: 1px solid rgba(140, 160, 255, 0.25);
+  backdrop-filter: blur(6px);
+}
+
+.fighter-card.p1 {
+  border-color: rgba(92, 225, 230, 0.45);
+}
+
+.fighter-card.p2 {
+  border-color: rgba(255, 92, 138, 0.45);
+  text-align: right;
+}
+
+.fc-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.12em;
+  color: #b7c2e6;
+}
+
+.p1 .fc-stocks {
+  color: #5ce1e6;
+  font-size: 12px;
+  letter-spacing: 2px;
+}
+
+.p2 .fc-stocks {
+  color: #ff5c8a;
+  font-size: 12px;
+  letter-spacing: 2px;
+}
+
+.fc-pct {
+  font-size: 28px;
+  font-weight: 900;
+  line-height: 1.05;
+  font-variant-numeric: tabular-nums;
+  transition: color 0.12s ease;
+}
+
+.icon-btn {
+  pointer-events: auto;
+  width: 40px;
+  height: 40px;
+  border-radius: 12px;
+  border: 1px solid rgba(140, 160, 255, 0.28);
+  background: rgba(11, 14, 34, 0.78);
+  color: #fff;
+  font-size: 17px;
+  cursor: pointer;
+}
+
+.controls {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.dpad {
+  pointer-events: auto;
+  display: flex;
+  gap: 10px;
+  touch-action: none;
+}
+
+.actions {
+  display: grid;
+  grid-template-columns: repeat(2, 66px);
+  grid-template-rows: repeat(2, 54px);
+  gap: 8px;
+}
+
+.ctrl-btn {
+  pointer-events: auto;
+  border: 1px solid rgba(170, 190, 255, 0.3);
+  background: rgba(14, 18, 44, 0.68);
+  color: #f4f6ff;
+  font-weight: 900;
+  cursor: pointer;
+  touch-action: none;
+  backdrop-filter: blur(5px);
+  transition: transform 0.05s ease, background 0.08s ease;
+}
+
+.ctrl-btn.pressed,
+.ctrl-btn:active {
+  transform: scale(0.93);
+  filter: brightness(1.25);
+}
+
+.dir-btn {
+  width: 66px;
+  height: 64px;
+  border-radius: 18px;
+  font-size: 22px;
+}
+
+.dir-btn.pressed {
+  background: rgba(92, 225, 230, 0.36);
+  border-color: #5ce1e6;
+}
+
+.act-btn {
+  border-radius: 16px;
+  font-size: 11px;
+  letter-spacing: 0.05em;
+}
+
+.act-btn.upb {
+  background: rgba(124, 58, 237, 0.5);
+  border-color: rgba(196, 155, 255, 0.55);
+  font-size: 15px;
+}
+
+.act-btn.jump {
+  background: rgba(92, 225, 230, 0.28);
+  border-color: rgba(92, 225, 230, 0.55);
+}
+
+.act-btn.atk {
+  background: rgba(255, 209, 102, 0.28);
+  border-color: rgba(255, 209, 102, 0.6);
+}
+
+.act-btn.smash {
+  background: rgba(255, 92, 138, 0.36);
+  border-color: rgba(255, 92, 138, 0.65);
+}
+
+@media (orientation: landscape) and (max-height: 520px) {
+  .fighter-card {
+    min-width: 98px;
+    padding: 5px 10px 4px;
+  }
+
+  .fc-pct {
+    font-size: 22px;
+  }
+
+  .dir-btn {
+    width: 60px;
+    height: 56px;
+  }
+
+  .actions {
+    grid-template-columns: repeat(2, 62px);
+    grid-template-rows: repeat(2, 46px);
+  }
+}
+
+.overlay {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 18px;
+  background: rgba(5, 6, 18, 0.72);
+  backdrop-filter: blur(8px);
+}
+
+.card {
+  width: 100%;
+  max-width: 360px;
+  background: rgba(15, 19, 44, 0.94);
+  border: 1px solid rgba(153, 173, 255, 0.28);
+  border-radius: 22px;
+  padding: 24px 20px;
+  text-align: center;
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.55);
+}
+
+.badge {
+  display: inline-block;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  color: #ffd166;
+  background: rgba(255, 209, 102, 0.12);
+  border: 1px solid rgba(255, 209, 102, 0.35);
+  padding: 5px 10px;
+  border-radius: 999px;
+  margin-bottom: 12px;
+}
+
+.card h1 {
+  font-size: 30px;
+  line-height: 1.08;
+  margin-bottom: 10px;
+}
+
+.card h1 span {
+  color: #5ce1e6;
+}
+
+.card p {
+  font-size: 13px;
+  line-height: 1.48;
+  color: #c2cbe8;
+  margin-bottom: 16px;
+}
+
+.result-box {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  margin-bottom: 14px;
+  padding: 10px;
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.05);
+}
+
+.label {
+  display: block;
+  font-size: 10px;
+  letter-spacing: 0.12em;
+  color: #9aa7d9;
+}
+
+.result-box strong {
+  font-size: 22px;
+  color: #ffd166;
+}
+
+.diff-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  margin-bottom: 14px;
+}
+
+.diff-btn {
+  padding: 9px 10px;
+  border-radius: 12px;
+  border: 1px solid rgba(153, 173, 255, 0.25);
+  background: rgba(255, 255, 255, 0.05);
+  color: #c2cbe8;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.diff-btn.active {
+  background: rgba(92, 225, 230, 0.18);
+  border-color: #5ce1e6;
+  color: #fff;
+}
+
+.primary-btn {
+  width: 100%;
+  padding: 14px 20px;
+  border: none;
+  border-radius: 14px;
+  background: linear-gradient(135deg, #ffd166, #f77f00);
+  color: #141225;
+  font-size: 16px;
+  font-weight: 900;
+  letter-spacing: 0.08em;
+  cursor: pointer;
+  box-shadow: 0 8px 24px rgba(247, 127, 0, 0.35);
+}
+
+.primary-btn:active {
+  transform: scale(0.98);
+}
+
+.card .hint {
+  margin: 12px 0 0;
+  font-size: 11px;
+  color: #8f9cc9;
+}

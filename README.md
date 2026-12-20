@@ -6,6 +6,7 @@ Dos prototipos jugables en HTML5/Canvas + Web Audio API optimizados para móvil:
 
 - **PoC 1 (`poc-1-runner/`):** Runner cósmico a un pulgar.
 - **PoC 2 (`poc-2-spell-drawer/`):** Arena 360° con joystick virtual + lanzamiento de hechizos dibujando runas en pantalla.
+- **PoC 3 (`poc-3-smash/`):** Luchador de plataformas ligero tipo Super Smash Bros (daño %, empuje escalado, 3 vidas, doble salto, Smash y recuperación `↑B`).
 
 ## Publicar en GitHub Pages
 

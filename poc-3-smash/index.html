@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#070816" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <title>Sky Brawl — PoC 3</title>
+  <link rel="manifest" href="manifest.webmanifest" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div id="game-shell">
+    <canvas id="game-canvas"></canvas>
+
+    <!-- HUD -->
+    <div id="hud" class="hidden">
+      <div class="hud-top">
+        <div class="fighter-card p1">
+          <div class="fc-head">
+            <span class="fc-name">TÚ</span>
+            <span id="p1-stocks" class="fc-stocks">●●●</span>
+          </div>
+          <div id="p1-pct" class="fc-pct">0%</div>
+        </div>
+
+        <button id="mute-btn" class="icon-btn" aria-label="Silenciar audio">🔊</button>
+
+        <div class="fighter-card p2">
+          <div class="fc-head">
+            <span id="p2-stocks" class="fc-stocks">●●●</span>
+            <span class="fc-name">CPU</span>
+          </div>
+          <div id="p2-pct" class="fc-pct">0%</div>
+        </div>
+      </div>
+
+      <!-- Controles táctiles -->
+      <div class="controls">
+        <div class="dpad" id="dpad">
+          <button id="btn-left" class="ctrl-btn dir-btn" aria-label="Izquierda">◀</button>
+          <button id="btn-right" class="ctrl-btn dir-btn" aria-label="Derecha">▶</button>
+        </div>
+
+        <div class="actions">
+          <button id="btn-upb" class="ctrl-btn act-btn upb" aria-label="Recuperación">↑B</button>
+          <button id="btn-jump" class="ctrl-btn act-btn jump" aria-label="Salto">SALTO</button>
+          <button id="btn-atk" class="ctrl-btn act-btn atk" aria-label="Ataque">GOLPE</button>
+          <button id="btn-smash" class="ctrl-btn act-btn smash" aria-label="Smash">SMASH</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Start / Result Overlay -->
+    <div id="overlay" class="overlay">
+      <div class="card">
+        <div class="badge">POC 3 · PLATFORM FIGHTER</div>
+        <h1 id="overlay-title">Sky <span>Brawl</span></h1>
+        <p id="overlay-subtitle">
+          Sube el <strong>%</strong> del rival y lánzalo fuera del escenario.<br />
+          3 vidas · Doble salto + <strong>↑B</strong> para volver al borde.
+        </p>
+
+        <div id="result-box" class="result-box hidden">
+          <div>
+            <span class="label">DAÑO HECHO</span>
+            <strong id="stat-dealt">0%</strong>
+          </div>
+          <div>
+            <span class="label">TIEMPO</span>
+            <strong id="stat-time">0s</strong>
+          </div>
+        </div>
+
+        <div class="diff-row" role="group" aria-label="Dificultad">
+          <button class="diff-btn active" data-diff="easy">Fácil</button>
+          <button class="diff-btn" data-diff="normal">Normal</button>
+        </div>
+
+        <button id="start-btn" class="primary-btn">¡PELEAR!</button>
+        <p class="hint">En horizontal es aún más cómodo · Teclado: WASD / J / K / L</p>
+      </div>
+    </div>
+  </div>
+
+  <script src="game.js"></script>
+</body>
+</html>
