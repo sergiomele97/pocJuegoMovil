@@ -1,0 +1,9 @@
+{
+  "name": "Sorcerer: Spell Drawer — PoC 4",
+  "short_name": "Spell Drawer 4",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#070816",
+  "theme_color": "#070816"
+}
