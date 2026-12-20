@@ -239,6 +239,81 @@
     if (k === 'd' || k === 'arrowright') { keys.right = false; updateDpadFromPointers(); }
   });
 
+  // ---------- Capitán Perú Sprite Sheet ----------
+  const capImg = new Image();
+  let capReady = false;
+  capImg.onload = () => { capReady = true; };
+  capImg.src = 'capitanperu.png';
+
+  const CAP_SCALE = 0.68;
+  // [sx, sy, sw, sh, anchorX]
+  const CAP_FRAMES = {
+    idle0: [4, 4, 59, 96, 0.52],
+    idle1: [67, 4, 57, 97, 0.52],
+    idle2: [128, 4, 59, 97, 0.52],
+    idle3: [191, 4, 58, 96, 0.52],
+    run0: [253, 4, 73, 88, 0.5],
+    run1: [330, 4, 72, 88, 0.5],
+    run2: [406, 4, 76, 84, 0.5],
+    run3: [486, 4, 77, 87, 0.5],
+    run4: [567, 4, 72, 88, 0.5],
+    run5: [643, 4, 76, 88, 0.5],
+    run6: [723, 4, 77, 84, 0.5],
+    jump0: [804, 4, 61, 97, 0.52],
+    jump1: [869, 4, 66, 96, 0.52],
+    fall: [939, 4, 81, 95, 0.5],
+    atk0: [4, 105, 79, 88, 0.42],
+    atk1: [87, 105, 79, 87, 0.36],
+    atk2: [170, 105, 82, 87, 0.42],
+    atk3: [256, 105, 85, 89, 0.42],
+    smash0: [345, 105, 74, 86, 0.44],
+    smash1: [423, 105, 81, 86, 0.44],
+    smash2: [508, 105, 89, 86, 0.4],
+    smash3: [601, 105, 93, 80, 0.36],
+    smash4: [698, 105, 102, 91, 0.34],
+    smash5: [804, 105, 95, 101, 0.36],
+    upb0: [903, 105, 54, 105, 0.5],
+    upb1: [4, 214, 81, 109, 0.52],
+    shield: [89, 214, 67, 28, 0.5],
+    hurt0: [160, 214, 75, 89, 0.5],
+    hurt1: [239, 214, 81, 73, 0.5],
+    tumble: [324, 214, 85, 60, 0.5],
+  };
+
+  function pickCapFrame(f) {
+    if (f.hitstun > 0) {
+      return Math.hypot(f.vx, f.vy) > 420 ? 'tumble' : (f.hitstun > 0.25 ? 'hurt1' : 'hurt0');
+    }
+    if (f.move) {
+      const m = f.move;
+      const t = f.moveTime;
+      const total = m.windup + m.active + m.recovery;
+      const p = Math.min(0.999, t / total);
+      if (m.name === 'atk') {
+        if (!f.onGround) return 'atk3';
+        if (t < m.windup) return 'atk0';
+        if (t < m.windup + m.active) return 'atk1';
+        return 'atk2';
+      }
+      if (m.name === 'smash') {
+        const idx = Math.min(5, Math.floor(p * 6));
+        return `smash${idx}`;
+      }
+      if (m.name === 'upb') {
+        return t < m.windup + 0.04 ? 'upb0' : 'upb1';
+      }
+    }
+    if (!f.onGround) {
+      if (f.vy > 70) return 'fall';
+      return f.jumpsLeft === 0 ? 'jump1' : 'jump0';
+    }
+    if (Math.abs(f.vx) > 28) {
+      const speed = Math.max(8, Math.abs(f.vx) * 0.045);
+      return `run${Math.floor(f.animT * speed) % 7}`;
+    }
+    return `idle${Math.floor(f.animT * 5) % 4}`;
+  }
+
   // ---------- Game State ----------
   let state = 'menu'; // 'menu' | 'playing' | 'ended'
   let difficulty = 'easy';
@@ -709,15 +784,31 @@
 
     // Shadow on platform beneath
     if (f.onGround) {
-      ctx.fillStyle = 'rgba(0,0,0,0.35)';
+      ctx.fillStyle = 'rgba(0,0,0,0.38)';
       ctx.beginPath();
-      ctx.ellipse(0, f.h / 2 + 1, 18, 5, 0, 0, Math.PI * 2);
+      ctx.ellipse(0, f.h / 2 + 1, 20, 5, 0, 0, Math.PI * 2);
       ctx.fill();
     }
 
     const sx = (2 - f.squash) * f.facing;
     const sy = f.squash;
     ctx.scale(sx, sy);
+
+    // Capitán Perú animated sprite for Player 1
+    if (f.id === 'p1' && capReady) {
+      const frame = CAP_FRAMES[pickCapFrame(f)];
+      const [fx, fy, fw, fh, ax] = frame;
+      const dw = fw * CAP_SCALE;
+      const dh = fh * CAP_SCALE;
+      const drawX = -dw * ax;
+      const drawY = f.h / 2 + 3 - dh;
+
+      if (f.flash > 0) ctx.globalAlpha = 0.65 + Math.sin(f.flash * 70) * 0.35;
+      ctx.drawImage(capImg, fx, fy, fw, fh, drawX, drawY, dw, dh);
+      ctx.globalAlpha = 1;
+      ctx.restore();
+      return;
+    }
 
     // Cape / scarf wave
     const capeWave = Math.sin(f.animT * 10 + (f.id === 'p1' ? 0 : 2)) * 6;
