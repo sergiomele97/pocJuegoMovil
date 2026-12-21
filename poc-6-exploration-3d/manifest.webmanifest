@@ -1,0 +1,9 @@
+{
+  "name": "Journey of the Sorcerer — Exploration 3D",
+  "short_name": "Sorcerer 3D",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#08071b",
+  "theme_color": "#08071b"
+}

@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#08071b" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <title>Journey of the Sorcerer — Mundo 3D</title>
+  <link rel="manifest" href="manifest.webmanifest" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <main id="game-shell">
+    <canvas id="game-canvas" aria-label="Mundo explorable en 3D"></canvas>
+
+    <section id="hud" class="hud hidden" aria-live="polite">
+      <header class="hud-top">
+        <div class="glass objective"><span class="eyebrow">SANTUARIO DEL ECO</span><strong id="objective-count">CRISTALES 0 / 8</strong></div>
+        <button id="pause-btn" class="glass pause-btn" type="button" aria-label="Pausar">Ⅱ</button>
+      </header>
+      <div id="toast" class="toast">Encuentra los cristales que rodean la isla</div>
+      <div class="help-hint"><span>ARRASTRA LA ZONA DERECHA PARA MIRAR</span><span>WASD PARA MOVERTE</span></div>
+      <div class="mobile-controls">
+        <div id="joystick" class="joystick" aria-label="Joystick para moverse">
+          <div class="joy-ring"></div>
+          <div id="joy-knob" class="joy-knob"></div>
+        </div>
+        <div class="look-hint">DESLIZA<br />PARA MIRAR</div>
+      </div>
+    </section>
+
+    <section id="menu" class="overlay">
+      <div class="card">
+        <div class="badge">POC 6 · EXPLORACIÓN EN TERCERA PERSONA</div>
+        <h1>El santuario<br /><span>del eco</span></h1>
+        <p>Recorre una isla suspendida entre las estrellas. Explora a tu ritmo, reúne los cristales y encuentra el santuario antiguo.</p>
+        <div class="instructions">
+          <div><b>◉</b><span>Joystick izquierdo<br />Mover al hechicero</span></div>
+          <div><b>⤾</b><span>Arrastra a la derecha<br />Girar la cámara</span></div>
+        </div>
+        <button id="start-btn" class="primary-btn" type="button">EXPLORAR LA ISLA</button>
+        <small>Escritorio: WASD para moverte · Arrastra el ratón para mirar</small>
+      </div>
+    </section>
+
+    <section id="pause-overlay" class="overlay hidden">
+      <div class="card compact-card">
+        <div class="badge">EL TIEMPO ESPERA</div>
+        <h2>En pausa</h2>
+        <p>La isla seguirá aquí cuando vuelvas.</p>
+        <button id="resume-btn" class="primary-btn" type="button">CONTINUAR EXPLORANDO</button>
+      </div>
+    </section>
+
+    <section id="win-overlay" class="overlay hidden">
+      <div class="card compact-card">
+        <div class="badge">EL SANTUARIO DESPIERTA</div>
+        <h2>Has encontrado<br /><span>el eco</span></h2>
+        <p>Los cristales vuelven a cantar. La isla recuerda tu nombre.</p>
+        <button id="again-btn" class="primary-btn" type="button">VOLVER A EXPLORAR</button>
+      </div>
+    </section>
+
+    <div id="webgl-warning" class="warning hidden">Este navegador no ha podido iniciar WebGL.</div>
+  </main>
+  <script src="game-logic.js"></script>
+  <script src="game.js"></script>
+</body>
+</html>

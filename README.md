@@ -2,12 +2,14 @@
 
 https://sergiomele97.github.io/pocJuegoMovil/
 
-Dos prototipos jugables en HTML5/Canvas + Web Audio API optimizados para móvil:
+Prototipos jugables para móvil, hechos con tecnologías web ligeras:
 
 - **PoC 1 (`poc-1-runner/`):** Runner cósmico a un pulgar.
 - **PoC 2 (`poc-2-spell-drawer/`):** Arena 360° con joystick virtual + lanzamiento de hechizos dibujando runas en pantalla.
 - **PoC 3 (`poc-3-smash/`):** Luchador de plataformas ligero tipo Super Smash Bros (daño %, empuje escalado, 3 vidas, doble salto, Smash y recuperación `↑B`).
 - **PoC 4 (`poc-4-spell-drawer/`):** Variante de Spell Drawer con sprite animado del hechicero y movimiento en ocho direcciones.
+- **PoC 5 (`poc-5-journey-3d/`):** Runner 3D low-poly en WebGL nativo, con hechicero, portales, cristales y controles táctiles.
+- **PoC 6 (`poc-6-exploration-3d/`):** Exploración libre en tercera persona con WebGL, joystick táctil, cámara giratoria, colisiones y objetivo de colección.
 
 ## Publicar en GitHub Pages
 

@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#08071b" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <title>Journey of the Sorcerer — 3D PoC</title>
+  <link rel="manifest" href="manifest.webmanifest" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <main id="game-shell">
+    <canvas id="game-canvas" aria-label="Runner 3D Journey of the Sorcerer"></canvas>
+
+    <section id="hud" class="hud hidden" aria-live="polite">
+      <div class="hud-top">
+        <div class="glass stat"><span class="eyebrow">VIAJE</span><strong id="distance">0 m</strong></div>
+        <div class="glass stat crystal-stat"><span class="eyebrow">CRISTALES</span><strong id="crystals">0</strong></div>
+        <button id="pause-btn" class="glass icon-btn" type="button" aria-label="Pausar">Ⅱ</button>
+      </div>
+      <div class="center-message" id="message">EL CAMINO RESPIRA</div>
+      <div class="hud-bottom"><span>DESLIZA ← → PARA CAMBIAR DE SENDERO</span><span>↑ SALTAR</span></div>
+      <div class="touch-controls" aria-label="Controles táctiles">
+        <button id="left-btn" class="touch-btn" type="button" aria-label="Mover a la izquierda">‹</button>
+        <button id="jump-btn" class="touch-btn jump-btn" type="button" aria-label="Saltar">SALTAR</button>
+        <button id="right-btn" class="touch-btn" type="button" aria-label="Mover a la derecha">›</button>
+      </div>
+    </section>
+
+    <section id="overlay" class="overlay">
+      <div class="card">
+        <div class="badge">POC 5 · TRAVESÍA WEBGL</div>
+        <h1>Journey of<br /><span>the Sorcerer</span></h1>
+        <p>Un viaje psicodélico por un camino de estrellas. Cambia de sendero, salta los monolitos y reúne cristales antes de que el cosmos se cierre.</p>
+        <div class="legend">
+          <span><i class="dot cyan"></i>CRISTALES</span>
+          <span><i class="dot pink"></i>MONOLITOS</span>
+          <span><i class="dot gold"></i>PORTALES</span>
+        </div>
+        <button id="start-btn" class="primary-btn" type="button">INICIAR EL VIAJE</button>
+        <small>Teclado: ← → / A D para moverte · Espacio para saltar</small>
+      </div>
+    </section>
+
+    <section id="result-overlay" class="overlay hidden">
+      <div class="card result-card">
+        <div class="badge">EL CICLO SE CIERRA</div>
+        <h2 id="result-title">Fin del viaje</h2>
+        <p id="result-copy">El camino volverá a abrirse.</p>
+        <div class="result-stats"><div><span class="eyebrow">DISTANCIA</span><strong id="final-distance">0 m</strong></div><div><span class="eyebrow">CRISTALES</span><strong id="final-crystals">0</strong></div></div>
+        <button id="restart-btn" class="primary-btn" type="button">VOLVER A VIAJAR</button>
+      </div>
+    </section>
+    <div id="webgl-warning" class="warning hidden">Este navegador no ha podido iniciar WebGL.</div>
+  </main>
+  <script src="game.js"></script>
+</body>
+</html>
