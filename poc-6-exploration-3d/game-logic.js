@@ -76,5 +76,102 @@
     };
   }
 
-  return { WORLD_LIMIT, movePlayer, resolveObstacleCollisions, collectNearby, getCameraPose, approachAngle };
+  function createTetrahedronCloud(seed, tetrahedronCount = 128) {
+    let state = seed >>> 0;
+    if (state === 0) state = 0x6d2b79f5;
+    const random = () => {
+      state ^= state << 13;
+      state ^= state >>> 17;
+      state ^= state << 5;
+      return (state >>> 0) / 4294967296;
+    };
+
+    const hue = random();
+    const saturation = 0.82 + random() * 0.16;
+    const value = 0.78 + random() * 0.2;
+    const sector = hue * 6;
+    const chroma = value * saturation;
+    const secondary = chroma * (1 - Math.abs((sector % 2) - 1));
+    const match = value - chroma;
+    let color;
+    if (sector < 1) color = [chroma + match, secondary + match, match];
+    else if (sector < 2) color = [secondary + match, chroma + match, match];
+    else if (sector < 3) color = [match, chroma + match, secondary + match];
+    else if (sector < 4) color = [match, secondary + match, chroma + match];
+    else if (sector < 5) color = [secondary + match, match, chroma + match];
+    else color = [chroma + match, match, secondary + match];
+
+    const strideFloats = 20;
+    const vertices = new Float32Array(tetrahedronCount * 12 * strideFloats);
+    let offset = 0;
+    const faces = [[0, 2, 1], [0, 1, 3], [0, 3, 2], [1, 2, 3]];
+    const inverseRootThree = 1 / Math.sqrt(3);
+    const unitPoints = [
+      [1, 1, 1], [1, -1, -1], [-1, 1, -1], [-1, -1, 1],
+    ].map((point) => point.map((component) => component * inverseRootThree));
+
+    for (let i = 0; i < tetrahedronCount; i += 1) {
+      // Fibonacci sphere keeps the overall silhouette round and evenly filled.
+      const sphereY = 1 - 2 * (i + 0.5) / tetrahedronCount;
+      const sphereRadius = Math.sqrt(Math.max(0, 1 - sphereY * sphereY));
+      const azimuth = i * Math.PI * (3 - Math.sqrt(5)) + (random() - 0.5) * 0.18;
+      const radial = 0.58 + random() * 0.2;
+      const center = [
+        Math.cos(azimuth) * sphereRadius * radial,
+        sphereY * radial,
+        Math.sin(azimuth) * sphereRadius * radial,
+      ];
+
+      const orientationAxis = [random() * 2 - 1, random() * 2 - 1, random() * 2 - 1];
+      const orientationLength = Math.hypot(...orientationAxis) || 1;
+      const halfAngle = random() * Math.PI;
+      const orientation = [
+        orientationAxis[0] / orientationLength * Math.sin(halfAngle),
+        orientationAxis[1] / orientationLength * Math.sin(halfAngle),
+        orientationAxis[2] / orientationLength * Math.sin(halfAngle),
+        Math.cos(halfAngle),
+      ];
+      const spinAxis = [random() * 2 - 1, random() * 2 - 1, random() * 2 - 1];
+      const spinLength = Math.hypot(...spinAxis) || 1;
+      for (let axis = 0; axis < 3; axis += 1) spinAxis[axis] /= spinLength;
+
+      const size = 0.095 + random() * 0.065;
+      const motion = [
+        1.2 + random() * 7.2,
+        random() * Math.PI * 2,
+        0.035 + random() * 0.105,
+        1.1 + random() * 3.8,
+      ];
+
+      for (const face of faces) {
+        for (const pointIndex of face) {
+          const point = unitPoints[pointIndex];
+          vertices[offset++] = point[0] * size;
+          vertices[offset++] = point[1] * size;
+          vertices[offset++] = point[2] * size;
+          vertices[offset++] = color[0];
+          vertices[offset++] = color[1];
+          vertices[offset++] = color[2];
+          vertices[offset++] = center[0];
+          vertices[offset++] = center[1];
+          vertices[offset++] = center[2];
+          vertices[offset++] = orientation[0];
+          vertices[offset++] = orientation[1];
+          vertices[offset++] = orientation[2];
+          vertices[offset++] = orientation[3];
+          vertices[offset++] = spinAxis[0];
+          vertices[offset++] = spinAxis[1];
+          vertices[offset++] = spinAxis[2];
+          vertices[offset++] = motion[0];
+          vertices[offset++] = motion[1];
+          vertices[offset++] = motion[2];
+          vertices[offset++] = motion[3];
+        }
+      }
+    }
+
+    return { vertices, color, tetrahedronCount, strideFloats };
+  }
+
+  return { WORLD_LIMIT, movePlayer, resolveObstacleCollisions, collectNearby, getCameraPose, approachAngle, createTetrahedronCloud };
 });

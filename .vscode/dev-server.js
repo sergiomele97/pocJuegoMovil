@@ -7,7 +7,6 @@ const path = require('path');
 const ROOT = path.resolve(__dirname, '..');
 const HOST = process.env.HOST || '127.0.0.1';
 const BASE_PORT = Number(process.env.PORT) || 5500;
-const MAX_PORT_TRIES = 10;
 
 const MIME_TYPES = {
   '.html': 'text/html; charset=utf-8',
@@ -123,17 +122,13 @@ function handleRequest(req, res) {
   });
 }
 
-function startServer(port, attempt = 0) {
+function startServer(port) {
   const server = http.createServer(handleRequest);
 
   server.on('error', (err) => {
-    if (err.code === 'EADDRINUSE' && attempt < MAX_PORT_TRIES) {
-      startServer(port + 1, attempt + 1);
-      return;
-    }
-    if (err.code === 'EADDRINUSE' && port !== 0) {
-      startServer(0, MAX_PORT_TRIES);
-      return;
+    if (err.code === 'EADDRINUSE') {
+      console.error(`Port ${port} is already in use. Another development server may already be running.`);
+      process.exit(1);
     }
     console.error(`Failed to start server: ${err.message}`);
     process.exit(1);

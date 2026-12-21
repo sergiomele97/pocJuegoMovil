@@ -38,6 +38,38 @@
     uniform float uGlow;
     void main() { gl_FragColor = vec4(vColor * uGlow, 1.0); }
   `;
+  const cloudVertexSource = `
+    attribute vec3 aPosition;
+    attribute vec3 aColor;
+    attribute vec3 aCenter;
+    attribute vec4 aOrientation;
+    attribute vec3 aSpinAxis;
+    attribute vec4 aMotion;
+    uniform mat4 uMvp;
+    uniform float uTime;
+    varying vec3 vColor;
+    vec3 rotateByQuaternion(vec3 point, vec4 rotation) {
+      return point + 2.0 * cross(rotation.xyz, cross(rotation.xyz, point) + rotation.w * point);
+    }
+    vec3 rotateAroundAxis(vec3 point, vec3 axis, float angle) {
+      float s = sin(angle);
+      float c = cos(angle);
+      return point * c + cross(axis, point) * s + axis * dot(axis, point) * (1.0 - c);
+    }
+    void main() {
+      float spinAngle = uTime * aMotion.x + aMotion.y;
+      vec3 localPosition = rotateByQuaternion(aPosition, aOrientation);
+      localPosition = rotateAroundAxis(localPosition, aSpinAxis, spinAngle);
+      float driftPhase = uTime * aMotion.w + aMotion.y;
+      vec3 drift = vec3(
+        sin(driftPhase) * aMotion.z,
+        cos(driftPhase * 1.31) * aMotion.z,
+        sin(driftPhase * 0.77 + 1.4) * aMotion.z
+      );
+      gl_Position = uMvp * vec4(aCenter + drift + localPosition, 1.0);
+      vColor = aColor;
+    }
+  `;
 
   function compileShader(type, source) {
     const shader = gl.createShader(type);
@@ -62,10 +94,29 @@
   }
   gl.useProgram(program);
 
+  const cloudProgram = gl.createProgram();
+  gl.attachShader(cloudProgram, compileShader(gl.VERTEX_SHADER, cloudVertexSource));
+  gl.attachShader(cloudProgram, compileShader(gl.FRAGMENT_SHADER, fragmentSource));
+  gl.linkProgram(cloudProgram);
+  if (!gl.getProgramParameter(cloudProgram, gl.LINK_STATUS)) {
+    warning.textContent = 'No se pudo preparar la nube 3D del hechicero.';
+    warning.classList.remove('hidden');
+    return;
+  }
+
   const positionLoc = gl.getAttribLocation(program, 'aPosition');
   const colorLoc = gl.getAttribLocation(program, 'aColor');
   const mvpLoc = gl.getUniformLocation(program, 'uMvp');
   const glowLoc = gl.getUniformLocation(program, 'uGlow');
+  const cloudPositionLoc = gl.getAttribLocation(cloudProgram, 'aPosition');
+  const cloudColorLoc = gl.getAttribLocation(cloudProgram, 'aColor');
+  const cloudMvpLoc = gl.getUniformLocation(cloudProgram, 'uMvp');
+  const cloudGlowLoc = gl.getUniformLocation(cloudProgram, 'uGlow');
+  const cloudTimeLoc = gl.getUniformLocation(cloudProgram, 'uTime');
+  const cloudCenterLoc = gl.getAttribLocation(cloudProgram, 'aCenter');
+  const cloudOrientationLoc = gl.getAttribLocation(cloudProgram, 'aOrientation');
+  const cloudSpinAxisLoc = gl.getAttribLocation(cloudProgram, 'aSpinAxis');
+  const cloudMotionLoc = gl.getAttribLocation(cloudProgram, 'aMotion');
   const meshCache = new Map();
 
   const mat4 = {
@@ -141,6 +192,13 @@
   createMesh('cube', cubeMesh());
   createMesh('pyramid', pyramidMesh());
   createMesh('crystal', crystalMesh());
+
+  const wizardCloudData = logic.createTetrahedronCloud(0x51a7c0de, 180);
+  const wizardCloudBuffer = gl.createBuffer();
+  gl.bindBuffer(gl.ARRAY_BUFFER, wizardCloudBuffer);
+  gl.bufferData(gl.ARRAY_BUFFER, wizardCloudData.vertices, gl.STATIC_DRAW);
+  const wizardCloudCount = wizardCloudData.vertices.length / 6;
+  const wizardCloudStrideBytes = wizardCloudData.strideFloats * Float32Array.BYTES_PER_ELEMENT;
 
   const state = {
     mode: 'menu', player: { x: 0, z: 4, yaw: 0 }, cameraYaw: 0, cameraPitch: .22,
@@ -290,6 +348,11 @@
   window.addEventListener('keyup', (event) => { state.keys[event.key.toLowerCase()] = false; });
 
   function drawMesh(name, x, y, z, sx, sy, sz, yaw, pitch, glow, vp) {
+    gl.useProgram(program);
+    gl.disableVertexAttribArray(cloudCenterLoc);
+    gl.disableVertexAttribArray(cloudOrientationLoc);
+    gl.disableVertexAttribArray(cloudSpinAxisLoc);
+    gl.disableVertexAttribArray(cloudMotionLoc);
     const mesh = meshCache.get(name);
     gl.bindBuffer(gl.ARRAY_BUFFER, mesh.buffer);
     gl.enableVertexAttribArray(positionLoc);
@@ -300,6 +363,28 @@
     gl.uniformMatrix4fv(mvpLoc, false, mat4.multiply(vp, model));
     gl.uniform1f(glowLoc, glow);
     gl.drawArrays(gl.TRIANGLES, 0, mesh.count);
+  }
+
+  function drawWizardCloud(x, y, z, yaw, pulse, vp) {
+    gl.useProgram(cloudProgram);
+    gl.bindBuffer(gl.ARRAY_BUFFER, wizardCloudBuffer);
+    gl.enableVertexAttribArray(cloudPositionLoc);
+    gl.enableVertexAttribArray(cloudColorLoc);
+    gl.enableVertexAttribArray(cloudCenterLoc);
+    gl.enableVertexAttribArray(cloudOrientationLoc);
+    gl.enableVertexAttribArray(cloudSpinAxisLoc);
+    gl.enableVertexAttribArray(cloudMotionLoc);
+    gl.vertexAttribPointer(cloudPositionLoc, 3, gl.FLOAT, false, wizardCloudStrideBytes, 0);
+    gl.vertexAttribPointer(cloudColorLoc, 3, gl.FLOAT, false, wizardCloudStrideBytes, 12);
+    gl.vertexAttribPointer(cloudCenterLoc, 3, gl.FLOAT, false, wizardCloudStrideBytes, 24);
+    gl.vertexAttribPointer(cloudOrientationLoc, 4, gl.FLOAT, false, wizardCloudStrideBytes, 36);
+    gl.vertexAttribPointer(cloudSpinAxisLoc, 3, gl.FLOAT, false, wizardCloudStrideBytes, 52);
+    gl.vertexAttribPointer(cloudMotionLoc, 4, gl.FLOAT, false, wizardCloudStrideBytes, 64);
+    const model = mat4.model(x, y, z, 1.3 * pulse, 1.3 * pulse, 1.3 * pulse, yaw, 0);
+    gl.uniformMatrix4fv(cloudMvpLoc, false, mat4.multiply(vp, model));
+    gl.uniform1f(cloudTimeLoc, state.time);
+    gl.uniform1f(cloudGlowLoc, 1.18 + Math.sin(state.time * 11) * 0.16);
+    gl.drawArrays(gl.TRIANGLES, 0, wizardCloudCount);
   }
 
   function drawTree(item, vp, phase) {
@@ -370,16 +455,14 @@
       drawMesh('cube', crystal.x, .09, crystal.z, .95, .12, .95, 0, 0, .72, vp);
     }
 
-    // Provisional low-poly wizard silhouette, facing travel direction.
+    // Procedural wizard: a spherical swarm of independently tumbling tetrahedra.
     const p = player;
     const walk = Math.hypot(state.stick.x, state.stick.y) > .12 || Object.values(state.keys).some(Boolean);
-    const bob = walk && state.mode === 'playing' ? Math.abs(Math.sin(state.time * 10)) * .035 : Math.sin(state.time * 1.7) * .025;
-    drawMesh('pyramid', p.x, .61 + bob, p.z, .8, 1.12, .7, p.yaw, 0, 1.02, vp);
-    drawMesh('cube', p.x, 1.48 + bob, p.z, .46, .44, .44, p.yaw, 0, 1.08, vp);
-    drawMesh('pyramid', p.x, 1.99 + bob, p.z, .82, .77, .8, p.yaw, 0, 1.18, vp);
-    drawMesh('cube', p.x, 1.62 + bob, p.z, 1.02, .11, .98, p.yaw, 0, .88, vp);
-    drawMesh('cube', p.x + Math.cos(p.yaw) * .57, .92 + bob, p.z - Math.sin(p.yaw) * .57, .095, 1.38, .095, 0, 0, .84, vp);
-    drawMesh('crystal', p.x + Math.cos(p.yaw) * .57, 1.68 + bob, p.z - Math.sin(p.yaw) * .57, .19, .3, .19, state.time * 1.7, 0, 1.35, vp);
+    const bob = walk && state.mode === 'playing' ? Math.abs(Math.sin(state.time * 10)) * .045 : Math.sin(state.time * 1.7) * .035;
+    const spinSpeed = walk ? 9.5 : 6.5;
+    const spin = state.time * spinSpeed + p.yaw;
+    const pulse = 1 + Math.sin(state.time * 5.5) * 0.055;
+    drawWizardCloud(p.x, 1.65 + bob, p.z, spin, pulse, vp);
   }
 
   function update(dt) {

@@ -52,3 +52,60 @@ test('camera-relative movement follows the rotated camera heading', () => {
   assert.ok(turned.x < 0);
   assert.ok(Math.abs(turned.z) < 1e-9);
 });
+
+test('procedural wizard cloud is made of closed tetrahedra with independent seeded motion', () => {
+  const cloudA = logic.createTetrahedronCloud(12345, 96);
+  const cloudB = logic.createTetrahedronCloud(12345, 96);
+  const otherColor = logic.createTetrahedronCloud(67890, 96);
+
+  assert.deepEqual(Array.from(cloudA.vertices), Array.from(cloudB.vertices));
+  assert.equal(cloudA.tetrahedronCount, 96);
+  assert.equal(cloudA.vertices.length, 96 * 4 * 3 * cloudA.strideFloats);
+  assert.deepEqual(cloudA.color, cloudB.color);
+  assert.notDeepEqual(cloudA.color, otherColor.color);
+  assert.ok(cloudA.color.every((channel) => channel >= 0 && channel <= 1));
+
+  const centers = [];
+  const angularSpeeds = new Set();
+  const phases = new Set();
+  const stride = cloudA.strideFloats;
+  for (let tetra = 0; tetra < cloudA.tetrahedronCount; tetra += 1) {
+    const first = tetra * 12 * stride;
+    const center = [cloudA.vertices[first + 6], cloudA.vertices[first + 7], cloudA.vertices[first + 8]];
+    centers.push(center);
+    angularSpeeds.add(cloudA.vertices[first + 16]);
+    phases.add(cloudA.vertices[first + 17]);
+
+    for (let vertex = 0; vertex < 12; vertex += 1) {
+      const offset = first + vertex * stride;
+      for (let component = 0; component < stride; component += 1) assert.ok(Number.isFinite(cloudA.vertices[offset + component]));
+      assert.ok(Math.abs(cloudA.vertices[offset + 3] - cloudA.color[0]) < 1e-6);
+      assert.ok(Math.abs(cloudA.vertices[offset + 4] - cloudA.color[1]) < 1e-6);
+      assert.ok(Math.abs(cloudA.vertices[offset + 5] - cloudA.color[2]) < 1e-6);
+      assert.deepEqual(
+        Array.from(cloudA.vertices.slice(offset + 6, offset + 20)),
+        Array.from(cloudA.vertices.slice(first + 6, first + 20)),
+        'all vertices of a tetrahedron share its center and animation parameters'
+      );
+    }
+
+    for (let face = 0; face < 4; face += 1) {
+      const faceOffset = first + face * 3 * stride;
+      const points = [0, 1, 2].map((vertex) => {
+        const offset = faceOffset + vertex * stride;
+        return [cloudA.vertices[offset], cloudA.vertices[offset + 1], cloudA.vertices[offset + 2]];
+      });
+      const ab = points[1].map((value, i) => value - points[0][i]);
+      const ac = points[2].map((value, i) => value - points[0][i]);
+      const area2 = Math.hypot(ab[1]*ac[2]-ab[2]*ac[1], ab[2]*ac[0]-ab[0]*ac[2], ab[0]*ac[1]-ab[1]*ac[0]);
+      assert.ok(area2 > 1e-5, `tetrahedron ${tetra} face ${face} should have non-zero area`);
+    }
+  }
+
+  assert.ok(angularSpeeds.size > 80, 'tetrahedra should have different spin speeds');
+  assert.ok(phases.size > 80, 'tetrahedra should have different phases');
+  const radii = centers.map(([x, y, z]) => Math.hypot(x, y, z));
+  const meanRadius = radii.reduce((sum, radius) => sum + radius, 0) / radii.length;
+  assert.ok(meanRadius > 0.48 && meanRadius < 0.82, 'tetrahedron centers should form a sphere-like volume');
+  assert.ok(Math.max(...radii) < 1.15, 'tetrahedron centers should stay inside the spherical envelope');
+});
